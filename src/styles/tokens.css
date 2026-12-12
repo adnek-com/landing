@@ -1,0 +1,156 @@
+/* adnek design tokens, mirrored from the app:
+   https://github.com/adnek-com/adnek/blob/main/web/src/styles.css (primitives, semantic light/dark,
+   increase contrast, elevation, motion, type families). Keep the values in step with that file;
+   do not invent colours here. Differences from the app, on purpose:
+   - Dark mode follows prefers-color-scheme only (the app also has a stored .dark choice).
+   - Only the tokens this site uses are copied. */
+
+/* ---------- Fonts (SIL OFL 1.1, public/fonts/OFL.txt) ---------- */
+@font-face {
+  font-family: "Geist";
+  src: url("../assets/fonts/Geist-Variable.woff2") format("woff2");
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Geist Mono";
+  src: url("../assets/fonts/GeistMono-Variable.woff2") format("woff2");
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+}
+/* Metric-matched fallback (same values as the app): no layout shift when Geist arrives. */
+@font-face {
+  font-family: "Geist Fallback";
+  src: local("Arial"), local("ArialMT"), local("Helvetica Neue"), local("Helvetica");
+  size-adjust: 103.72%;
+  ascent-override: 96.9%;
+  descent-override: 28.44%;
+  line-gap-override: 0%;
+}
+
+/* ---------- Primitives ---------- */
+:root {
+  --n-0: oklch(1 0 0); /* #ffffff */
+  --n-25: oklch(0.988 0.002 250); /* #fafbfc */
+  --n-50: oklch(0.975 0.003 250); /* #f5f7f9 */
+  --n-100: oklch(0.955 0.004 250); /* #eef0f3 */
+  --n-150: oklch(0.932 0.005 250); /* #e6e9ec */
+  --n-200: oklch(0.905 0.006 250); /* #dde0e3 */
+  --n-300: oklch(0.855 0.007 250); /* #ccd0d4 */
+  --n-400: oklch(0.72 0.01 250); /* #a0a5ab */
+  --n-425: oklch(0.687 0.011 253); /* #969ba1 */
+  --n-475: oklch(0.617 0.012 248); /* #80868c */
+  --n-490: oklch(0.563 0.012 248); /* #70767c */
+  --n-550: oklch(0.514 0.012 248); /* #62686e */
+  --n-600: oklch(0.5 0.012 250); /* #5e646a */
+  --n-700: oklch(0.4 0.011 250); /* #43484e */
+  --n-750: oklch(0.34 0.01 250); /* #34383d */
+  --n-800: oklch(0.29 0.009 250); /* #282c30 */
+  --n-850: oklch(0.265 0.008 250); /* #222629 */
+  --n-900: oklch(0.235 0.007 250); /* #1c1e21 */
+  --n-925: oklch(0.205 0.006 250); /* #15171a */
+  --n-950: oklch(0.17 0.005 250); /* #0e1012 */
+
+  --teal-400: oklch(0.72 0.12 183); /* #29bdac */
+  --teal-600: oklch(0.53 0.1 185); /* #007e73 */
+}
+
+/* ---------- Semantic: light (default) ---------- */
+:root {
+  color-scheme: light dark;
+  --bg: var(--n-25);
+  --card: var(--n-0);
+  --muted: var(--n-100);
+  --subtle: var(--n-50);
+  --fg: var(--n-950);
+  --fg-muted: var(--n-600);
+  --fg-subtle: var(--n-550);
+  --border: var(--n-200);
+  --border-strong: var(--n-300);
+  --border-input: var(--n-475);
+  --primary: var(--n-950);
+  --primary-hover: var(--n-800);
+  --primary-active: var(--n-700);
+  --primary-fg: #ffffff;
+  --ring: var(--n-950);
+  /* Teal is a data colour (series 1), never chrome. Used only where the page shows data. */
+  --brand: var(--teal-600);
+
+  --elev-floating:
+    0 8px 24px -6px oklch(0.17 0.005 250 / 0.14), 0 2px 6px -2px oklch(0.17 0.005 250 / 0.08);
+
+  --material-opacity: 90%;
+  --material-blur: 24px;
+  --material-saturate: 1.3;
+
+  --duration-fast: 120ms;
+  --duration-base: 150ms;
+  --ease-enter: cubic-bezier(0.2, 0, 0, 1);
+
+  --radius-sm: 4px;
+  --radius-md: 6px;
+  --radius-lg: 8px;
+  --radius-xl: 12px;
+
+  --page-wide: 72rem;
+  --gutter: 1.5rem;
+  --toolbar-h: 3.5rem;
+
+  --font-sans:
+    "Geist", "Geist Fallback", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto,
+    sans-serif;
+  --font-mono:
+    "Geist Mono", ui-monospace, "SFMono-Regular", "Cascadia Code", Menlo, Consolas, monospace;
+
+  @media (width < 64rem) {
+    --gutter: 1rem;
+  }
+}
+
+/* ---------- Semantic: dark ---------- */
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: var(--n-950);
+    --card: var(--n-925);
+    --muted: var(--n-850);
+    --subtle: var(--n-900);
+    --fg: var(--n-50);
+    --fg-muted: var(--n-400);
+    --fg-subtle: var(--n-425);
+    --border: var(--n-800);
+    --border-strong: var(--n-750);
+    --border-input: var(--n-490);
+    --primary: var(--n-50);
+    --primary-hover: var(--n-200);
+    --primary-active: var(--n-300);
+    --primary-fg: var(--n-950);
+    --ring: var(--n-50);
+    --brand: var(--teal-400);
+    --elev-floating: 0 8px 24px -6px oklch(0 0 0 / 0.6), inset 0 1px 0 oklch(1 0 0 / 0.06);
+  }
+}
+
+/* ---------- Increase contrast ---------- */
+@media (prefers-contrast: more) {
+  :root {
+    --fg-muted: var(--n-700);
+    --fg-subtle: var(--n-600);
+    --border: var(--n-475);
+  }
+}
+@media (prefers-contrast: more) and (prefers-color-scheme: dark) {
+  :root {
+    --fg-muted: var(--n-300);
+    --fg-subtle: var(--n-400);
+    --border: var(--n-490);
+  }
+}
+
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+  :root {
+    --material-opacity: 100%;
+    --material-blur: 0px;
+  }
+}

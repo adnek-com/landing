@@ -1,0 +1,721 @@
+---
+import geistUrl from '../assets/fonts/Geist-Variable.woff2?url'
+import funnelDark from '../assets/funnel-dark.png'
+import funnelLight from '../assets/funnel-light.png'
+import funnelPhoneDark from '../assets/funnel-phone-dark.png'
+import funnelPhoneLight from '../assets/funnel-phone-light.png'
+import overviewDark from '../assets/overview-dark.png'
+import overviewLight from '../assets/overview-light.png'
+import phoneDark from '../assets/phone-dark.png'
+import phoneLight from '../assets/phone-light.png'
+import Shot from '../components/Shot.astro'
+import '../styles/global.css'
+
+const base = import.meta.env.BASE_URL.replace(/\/$/, '')
+const canonical = new URL(`${base}/`, Astro.site).href
+const ogImage = new URL(`${base}/og.png`, Astro.site).href
+
+const GH = 'https://github.com/adnek-com/adnek'
+const doc = (path: string) => `${GH}/blob/main/${path}`
+
+const title = 'adnek: privacy-first web analytics you run yourself'
+const description =
+  'Open-source, cookieless web analytics on your own servers, with a REST API, a CLI and an MCP server for AI assistants built in.'
+
+const features = [
+  {
+    title: 'Cookieless and private by default',
+    body: 'A tracker under 3 KB gzipped. Visitors are counted with a daily-rotating hash, raw IP addresses are never stored, and Do Not Track and Global Privacy Control are honored.',
+    link: 'Privacy and compliance',
+    href: doc('docs/privacy-and-compliance.md'),
+  },
+  {
+    title: 'Goals, funnels and segments',
+    body: 'All three apply retroactively to every stored event. Compare any two periods, and break any metric down by two dimensions in the Explorer.',
+    link: 'Documentation',
+    href: doc('docs/README.md'),
+  },
+  {
+    title: 'Built for AI assistants',
+    body: 'A built-in MCP server answers Claude, ChatGPT and other MCP clients. Sign-in is OAuth 2.1, and access is read-only by default, with the permissions of the person who connected it.',
+    link: 'MCP setup',
+    href: doc('docs/api-and-mcp.md'),
+  },
+  {
+    title: 'API, CLI and webhooks',
+    body: 'A REST API with an OpenAPI 3.1 spec, the adnek command-line client and server-side tracking. Alerts and scheduled reports go out by email, to Slack or Teams, or as signed webhooks.',
+    link: 'API and CLI reference',
+    href: doc('docs/api-and-mcp.md'),
+  },
+  {
+    title: 'Teams, agencies and SSO',
+    body: 'Organizations with roles and per-site access, an All sites view, passkeys and authenticator apps, single sign-on with OIDC or SAML, scoped API tokens and an audit log.',
+    link: 'Users, roles and SSO',
+    href: doc('docs/sso-and-users.md'),
+  },
+  {
+    title: 'Self-hosted anywhere',
+    body: 'One binary and one signed container image for amd64 and arm64, with PostgreSQL and ClickHouse. Docker Compose with automatic HTTPS for one server, a Helm chart for high availability.',
+    link: 'Installing adnek',
+    href: doc('docs/install/README.md'),
+  },
+]
+
+const installs = [
+  { name: 'Docker Compose on a VPS', fit: 'Most sites, up to about 50M events a month', scale: 'One server, automatic HTTPS', path: 'docker-compose-vps.md' },
+  { name: 'Coolify', fit: 'You already run Coolify', scale: 'One server', path: 'coolify.md' },
+  { name: 'Dokploy', fit: 'You already run Dokploy', scale: 'One server', path: 'dokploy.md' },
+  { name: 'k3s', fit: 'Single-node Kubernetes with room to grow', scale: 'High availability once you add nodes', path: 'k3s.md' },
+  { name: 'Kubernetes with Helm', fit: 'Teams with a cluster, or more than 50M events a month', scale: 'High availability: roles split, autoscaling, zone spread', path: 'kubernetes-helm.md' },
+]
+
+const limitations = [
+  'Any release before 1.0 may change the API, configuration or Helm values.',
+  'Performance was measured on a developer laptop, not yet on production-size hardware.',
+  'The Helm chart was tested on kind clusters, not yet on a production cluster.',
+  'There are no importers yet for data from other analytics tools.',
+  'The interface is available in English and German.',
+]
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    <link rel="icon" href={`${base}/favicon.svg`} type="image/svg+xml" />
+    <link rel="preload" href={geistUrl} as="font" type="font/woff2" crossorigin />
+    <meta name="theme-color" content="#fafbfc" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0e1012" media="(prefers-color-scheme: dark)" />
+    <meta name="color-scheme" content="light dark" />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="adnek" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={ogImage} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="The adnek wordmark and the line: privacy-first web analytics you run yourself." />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={ogImage} />
+
+    <!--
+      No analytics on this page. If it ever gets any, it is adnek's own cookieless tracker, e.g.:
+      <script defer src="https://<your adnek instance>/adnek.js" data-site="<site id>"></script>
+    -->
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+
+    <header class="bar">
+      <div class="wrap bar-inner">
+        <a class="wordmark" href={`${base}/`} aria-label="adnek home">adnek</a>
+        <nav aria-label="Main">
+          <ul class="nav">
+            <li class="nav-wide"><a href="#features">Features</a></li>
+            <li class="nav-wide"><a href="#install">Install</a></li>
+            <li><a href={doc('docs/README.md')}>Docs</a></li>
+            <li><a href={GH}>GitHub</a></li>
+          </ul>
+        </nav>
+      </div>
+    </header>
+
+    <main id="main">
+      <section class="hero" aria-labelledby="hero-title">
+        <div class="wrap">
+          <div class="hero-head">
+            <h1 id="hero-title" class="display">Privacy-first web&nbsp;analytics you&nbsp;run&nbsp;yourself.</h1>
+            <div class="hero-body">
+              <p class="lead">
+                adnek counts visitors without cookies, keeps every event on your own servers, and gives the same answers
+                in the dashboard, over the API, from the command line and to AI assistants over MCP.
+              </p>
+              <div class="actions">
+                <a class="btn btn-primary" href="#install">Install adnek</a>
+                <a class="btn btn-secondary" href={GH}>
+                  <svg viewBox="0 0 16 16" aria-hidden="true" fill="currentColor"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"></path></svg>
+                  View on GitHub
+                </a>
+              </div>
+              <p class="callout">
+                Open source under AGPL-3.0. Version 0.0.1 is an early release; read the{" "}
+                <a class="link" href={doc('CHANGELOG.md')}>changelog</a>.
+              </p>
+            </div>
+          </div>
+
+          <figure class="hero-shot">
+            <div class="frame shot-shadow">
+              <Shot
+                light={overviewLight}
+                dark={overviewDark}
+                phone={{ light: phoneLight, dark: phoneDark }}
+                eager
+                sizes="(min-width: 75rem) 72rem, calc(100vw - 2rem)"
+                alt="The adnek Overview for a demo shop over 14 days: 3,743 visitors, up 24% on the previous period, with visits, pageviews, bounce rate, revenue and orders, a daily visitors chart against the previous period, and tables of channels and pages."
+              />
+            </div>
+            <figcaption class="callout">A demo shop over 14 days, compared with the 14 days before.</figcaption>
+          </figure>
+        </div>
+      </section>
+
+      <section id="features" class="section" aria-labelledby="features-title">
+        <div class="wrap">
+          <div class="head">
+            <h2 id="features-title" class="h2">Full web analytics without cookies.</h2>
+          </div>
+          <ul class="features">
+            {
+              features.map((f) => (
+                <li class="feature">
+                  <h3 class="h3">{f.title}</h3>
+                  <p class="prose">{f.body}</p>
+                  <p class="feature-link">
+                    <a class="link" href={f.href}>{f.link}</a>
+                  </p>
+                </li>
+              ))
+            }
+          </ul>
+        </div>
+      </section>
+
+      <section class="section" aria-labelledby="answers-title">
+        <div class="wrap split">
+          <div class="split-text">
+            <h2 id="answers-title" class="h2">Ask a new question of old&nbsp;data.</h2>
+            <p class="prose">
+              Goals, funnels and segments are computed from the events you already have. This checkout funnel was set up
+              today and still covers the two weeks before it.
+            </p>
+            <p class="prose">
+              The Explorer breaks any metric down by up to two dimensions, with the comparison period beside it. AI
+              assistants show up as a channel of their own.
+            </p>
+            <ul class="ticks">
+              <li>Goals and funnels over all stored data</li>
+              <li>Segments and comparisons on every report</li>
+              <li>Exports to CSV, Excel and PDF</li>
+            </ul>
+          </div>
+          <figure class="split-media">
+            <div class="frame">
+              <Shot
+                light={funnelLight}
+                dark={funnelDark}
+                phone={{ light: funnelPhoneLight, dark: funnelPhoneDark }}
+                sizes="(min-width: 75rem) 47rem, (min-width: 64rem) 66vw, calc(100vw - 2rem)"
+                alt="A checkout funnel in adnek for a demo shop, Nov 27 to Dec 10: 4,119 visits viewed a product page, 465 reached the cart, 200 reached checkout and 200 ordered, a 4.9% conversion rate, with the change against the previous period for every step."
+              />
+            </div>
+          </figure>
+        </div>
+      </section>
+
+      <section class="section" aria-labelledby="layer-title">
+        <div class="wrap split">
+          <div class="split-text">
+            <h2 id="layer-title" class="h2">One number, wherever you&nbsp;ask.</h2>
+            <p class="prose">
+              The dashboard, the REST API, the <code>adnek</code> command line and the MCP server all answer from one
+              semantic layer. Metrics come from one catalog, so the visitors an assistant reports are the visitors on
+              your dashboard, under the same permissions.
+            </p>
+            <ul class="ticks">
+              <li>MCP for Claude, ChatGPT and other clients</li>
+              <li>REST API with an OpenAPI 3.1 spec</li>
+              <li>Alerts, scheduled reports and signed webhooks</li>
+            </ul>
+            <p><a class="link" href={doc('docs/api-and-mcp.md')}>Read the API and MCP guide</a></p>
+          </div>
+          <div class="split-media">
+            <figure class="code">
+              <figcaption><span>Command line</span><button type="button" class="copy" hidden>Copy</button></figcaption>
+              <pre tabindex="0"><code>adnek query --site 1 --metrics visitors,visits \
+  --dimensions channel --from 2026-11-27 --to 2026-12-10</code></pre>
+            </figure>
+            <figure class="code">
+              <figcaption><span>Connect Claude Code over MCP</span><button type="button" class="copy" hidden>Copy</button></figcaption>
+              <pre tabindex="0"><code><span class="c"># analytics.example.com stands for your adnek instance</span>
+claude mcp add --transport http adnek https://analytics.example.com/mcp \
+  --header "Authorization: Bearer adks_..."</code></pre>
+            </figure>
+            <figure class="code">
+              <figcaption><span>REST API</span><button type="button" class="copy" hidden>Copy</button></figcaption>
+              <pre tabindex="0"><code>curl -s https://analytics.example.com/api/v1/query \
+  -H "Authorization: Bearer $ADNEK_TOKEN" -H 'Content-Type: application/json' \
+  -d '&#123;"site_ids":[1],"from":"2026-11-27","to":"2026-12-10",
+       "metrics":["visitors"],"dimensions":["channel"]&#125;'</code></pre>
+            </figure>
+          </div>
+        </div>
+      </section>
+
+      <section id="install" class="section" aria-labelledby="install-title">
+        <div class="wrap">
+          <div class="head">
+            <h2 id="install-title" class="h2">Install it where you already run things.</h2>
+            <p class="prose">
+              Every path runs the same container image with PostgreSQL and ClickHouse. Start on one server and move to
+              Kubernetes when you need to.
+            </p>
+          </div>
+          <table class="paths">
+            <caption class="sr-only">Ways to install adnek</caption>
+            <thead>
+              <tr>
+                <th scope="col">Guide</th>
+                <th scope="col">Best for</th>
+                <th scope="col">Scale</th>
+              </tr>
+            </thead>
+            <tbody>
+              {
+                installs.map((i) => (
+                  <tr>
+                    <th scope="row">
+                      <a href={doc(`docs/install/${i.path}`)}>{i.name}</a>
+                    </th>
+                    <td>{i.fit}</td>
+                    <td>{i.scale}</td>
+                  </tr>
+                ))
+              }
+            </tbody>
+          </table>
+          <figure class="code quickstart">
+            <figcaption><span>Try it on your machine with Docker Compose</span><button type="button" class="copy" hidden>Copy</button></figcaption>
+            <pre tabindex="0"><code>git clone https://github.com/adnek-com/adnek.git && cd adnek/deploy/compose
+echo "ADNEK_VERSION=0.0.1" > .env
+echo "ADNEK_DB_PASSWORD=$(openssl rand -hex 24)" >> .env
+echo "ADNEK_SECRET_KEY=$(openssl rand -base64 32)" >> .env
+docker compose pull adnek && docker compose up -d --wait
+docker compose exec adnek /adnek bootstrap --admin-email you@example.com \
+  --org "My Org" --site "My Site" --domain example.com</code></pre>
+          </figure>
+          <p class="callout">
+            Needs Docker with the compose plugin, <code>git</code> and <code>openssl</code>. The full walkthrough is in{" "}
+            <a class="link" href={doc('docs/getting-started.md')}>Getting started</a>.
+          </p>
+        </div>
+      </section>
+
+      <section class="section" aria-labelledby="oss-title">
+        <div class="wrap pair">
+          <div>
+            <h2 id="oss-title" class="h2">Open source, AGPL-3.0.</h2>
+            <p class="prose">
+              Read the code, run it, change it. If you run a modified adnek as a network service, offer its source to
+              your users. Bug reports, documentation fixes and code are welcome.
+            </p>
+            <ul class="links">
+              <li><a class="link" href={doc('CONTRIBUTING.md')}>Contributing guide</a></li>
+              <li><a class="link" href={doc('SECURITY.md')}>Report a security issue</a></li>
+              <li><a class="link" href={doc('LICENSE')}>Read the license</a></li>
+            </ul>
+          </div>
+          <div>
+            <h2 id="limits-title" class="h2">Known limitations of 0.0.1.</h2>
+            <p class="prose">
+              It works and is tested, but it is young. Pin the version you run and read the{" "}
+              <a href={doc('CHANGELOG.md')}>changelog</a> before you upgrade.
+            </p>
+            <ul class="ticks">
+              {limitations.map((l) => <li>{l}</li>)}
+            </ul>
+          </div>
+        </div>
+      </section>
+      <p class="sr-only" role="status" id="copy-status"></p>
+    </main>
+
+    <footer class="footer">
+      <div class="wrap footer-inner">
+        <div>
+          <p class="wordmark">adnek</p>
+          <p class="callout">Privacy-first web analytics you run yourself.</p>
+        </div>
+        <nav aria-label="Footer">
+          <ul class="footer-links">
+            <li><a href={GH}>GitHub</a></li>
+            <li><a href={doc('docs/README.md')}>Documentation</a></li>
+            <li><a href={doc('CHANGELOG.md')}>Changelog</a></li>
+            <li><a href={doc('SECURITY.md')}>Security</a></li>
+            <li><a href={doc('LICENSE')}>License</a></li>
+          </ul>
+        </nav>
+      </div>
+      <div class="wrap">
+        <p class="callout footer-note">
+          This page sets no cookies and loads nothing from third parties. Site code under MIT, Geist under the{" "}
+          <a class="link" href={`${base}/fonts/OFL.txt`}>SIL Open Font License</a>.
+        </p>
+      </div>
+    </footer>
+  </body>
+</html>
+
+<script>
+  // Copy buttons stay hidden without JavaScript or without the Clipboard API (needs a secure context).
+  const status = document.getElementById('copy-status')!
+  if (navigator.clipboard) {
+    for (const button of document.querySelectorAll<HTMLButtonElement>('.code .copy')) {
+      const label = button.previousElementSibling?.textContent ?? 'code'
+      button.setAttribute('aria-label', `Copy: ${label}`)
+      button.hidden = false
+      button.addEventListener('click', async () => {
+        const code = button.closest('figure')?.querySelector('pre')?.innerText.trim() ?? ''
+        await navigator.clipboard.writeText(code)
+        button.textContent = 'Copied'
+        status.textContent = 'Copied to the clipboard'
+        setTimeout(() => {
+          button.textContent = 'Copy'
+          status.textContent = ''
+        }, 2000)
+      })
+    }
+  }
+</script>
+
+<style>
+  /* Header: the one floating layer, so it gets the app's toolbar material. */
+  .bar {
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    border-bottom: 1px solid var(--border);
+    background: color-mix(in oklab, var(--bg) var(--material-opacity), transparent);
+    backdrop-filter: blur(var(--material-blur)) saturate(var(--material-saturate));
+  }
+  .bar-inner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    min-height: var(--toolbar-h);
+  }
+  .wordmark {
+    font-size: 1.25rem;
+    line-height: 1.5rem;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    color: var(--fg);
+    text-decoration: none;
+  }
+  .nav {
+    display: flex;
+    gap: 0.25rem;
+    margin-right: -0.75rem;
+  }
+  .nav a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+    padding-inline: 0.75rem;
+    font-size: 0.9375rem;
+    color: var(--fg-muted);
+    text-decoration: none;
+  }
+  .nav a:hover {
+    color: var(--fg);
+  }
+  @media (width < 40rem) {
+    .nav-wide {
+      display: none;
+    }
+  }
+
+  /* Hero: statement left, explanation and actions right (6-6 on the 12-column grid), then the product. */
+  .hero {
+    padding-top: 4.5rem;
+    padding-bottom: 5.5rem;
+  }
+  .hero-head {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.25rem 2rem;
+    align-items: start;
+  }
+  .hero-body {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 1.5rem;
+    /* Optical alignment: the lead's first line sits on the headline's cap height. */
+    padding-top: 0.375rem;
+  }
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+  }
+  .hero-shot {
+    margin-top: 3.5rem;
+  }
+  .shot-shadow {
+    box-shadow: var(--elev-floating);
+  }
+  figure > .callout {
+    margin-top: 0.875rem;
+  }
+  @media (width < 64rem) {
+    .hero-head {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .hero h1 {
+      max-width: 21ch;
+    }
+    .hero-body {
+      max-width: 38rem;
+      padding-top: 0;
+    }
+  }
+  @media (width < 48rem) {
+    .hero {
+      padding-top: 3rem;
+      padding-bottom: 4rem;
+    }
+    .hero-shot {
+      margin-top: 2.5rem;
+    }
+  }
+
+  /* Section head: one measure for every section. */
+  .head {
+    max-width: 44rem;
+    margin-bottom: 3rem;
+  }
+  .head .prose {
+    margin-top: 1rem;
+  }
+
+  /* Features: 3 × 2 on wide screens (4-4-4), never a hole: 2 × 3, then 1 column. */
+  .features {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 3rem 2rem;
+  }
+  .feature {
+    display: flex;
+    flex-direction: column;
+    gap: 0.625rem;
+    padding-top: 1.25rem;
+    border-top: 1px solid var(--border-strong);
+  }
+  .feature-link {
+    margin-top: auto;
+    padding-top: 0.375rem;
+    font-size: 0.9375rem;
+  }
+  @media (width < 64rem) {
+    .features {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+  @media (width < 40rem) {
+    .features {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 2rem;
+    }
+  }
+
+  /* Split: text 4 columns, media 8 on the same 12-column grid (2rem gutters) as the feature columns. */
+  .split {
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    gap: 2rem;
+    align-items: start;
+  }
+  .split-text {
+    grid-column: span 4;
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+  }
+  .split-media {
+    grid-column: span 8;
+  }
+  .split-text .h2 {
+    margin-bottom: 0.25rem;
+  }
+  @media (width < 64rem) {
+    .split-text,
+    .split-media {
+      grid-column: 1 / -1;
+    }
+    .split-text {
+      max-width: 44rem;
+    }
+  }
+
+  .ticks {
+    display: grid;
+    gap: 0.5rem;
+    margin-top: 0.5rem;
+  }
+  .ticks li {
+    position: relative;
+    padding-left: 1.125rem;
+    font-size: 0.9375rem;
+    line-height: 1.375rem;
+  }
+  /* The app's "current tick": a 2 px ink bar, here as the list marker. */
+  .ticks li::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 0.25rem;
+    width: 2px;
+    height: 0.875rem;
+    border-radius: 1px;
+    background: var(--fg);
+  }
+
+  /* Install paths: rows on the same 3-column grid as the features above. */
+  .paths {
+    display: block;
+    width: 100%;
+    font-size: 0.9375rem;
+    line-height: 1.375rem;
+  }
+  .paths thead,
+  .paths tbody {
+    display: block;
+  }
+  .paths tr {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    column-gap: 2rem;
+    border-bottom: 1px solid var(--border);
+  }
+  .paths th,
+  .paths td {
+    padding: 0.875rem 0;
+    text-align: left;
+  }
+  .paths thead tr {
+    border-bottom-color: var(--border-strong);
+  }
+  .paths thead th {
+    padding-top: 0;
+    font-size: 0.8125rem;
+    line-height: 1.125rem;
+    font-weight: 600;
+    color: var(--fg-muted);
+  }
+  .paths tbody th {
+    font-weight: 500;
+  }
+  .paths tbody td {
+    color: var(--fg-muted);
+  }
+  .paths a {
+    color: var(--fg);
+    text-decoration: underline;
+    text-decoration-color: var(--border-strong);
+    text-underline-offset: 0.2em;
+  }
+  .paths a:hover {
+    text-decoration-color: currentColor;
+  }
+  @media (width < 48rem) {
+    .paths thead {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+    }
+    .paths tr {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 0.25rem;
+      padding-block: 1rem;
+    }
+    .paths th,
+    .paths td {
+      padding: 0;
+    }
+  }
+  .quickstart {
+    margin-top: 3rem;
+  }
+  .quickstart + .callout {
+    margin-top: 0.875rem;
+  }
+
+  /* Open source / status: 6-6, equal heights by grid. */
+  .pair {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 3rem 2rem;
+  }
+  .pair > div {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+  }
+  .links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 1.5rem;
+    margin-top: 0.25rem;
+  }
+  @media (width < 48rem) {
+    .pair {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
+  /* Footer */
+  .footer {
+    border-top: 1px solid var(--border);
+    padding-block: 3rem 2.5rem;
+  }
+  .footer-inner {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 1.5rem 3rem;
+  }
+  .footer .wordmark {
+    margin-bottom: 0.25rem;
+  }
+  .footer-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 0.25rem;
+    margin: -0.625rem -0.75rem 0 0;
+  }
+  .footer-links a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+    padding-inline: 0.75rem;
+    font-size: 0.9375rem;
+    color: var(--fg-muted);
+    text-decoration: none;
+  }
+  .footer-links a:hover {
+    color: var(--fg);
+  }
+  @media (width < 48rem) {
+    .footer-links {
+      margin-left: -0.75rem;
+      margin-right: 0;
+    }
+  }
+  .footer-note {
+    margin-top: 2rem;
+    padding-top: 1.5rem;
+    border-top: 1px solid var(--border);
+  }
+</style>
