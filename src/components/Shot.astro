@@ -1,6 +1,7 @@
 ---
-// A product screenshot in the visitor's appearance: <picture> with AVIF/WebP sources for light and dark
-// (prefers-color-scheme), widths for 1x/2x, and fixed dimensions so nothing shifts while it loads.
+// A product screenshot in the page's appearance: one <picture> for light and one for dark, with AVIF/WebP sources,
+// widths for 1x/2x and fixed dimensions so nothing shifts while it loads. CSS in global.css shows the one that
+// matches the theme (system, or the visitor's choice in the footer); the hidden one is lazy and never fetched.
 // `phone` swaps in the app's phone layout below 48rem, where the desktop shot would be too small to read.
 import type { ImageMetadata } from 'astro'
 import { getImage } from 'astro:assets'
@@ -10,11 +11,9 @@ interface Props extends Pair {
   alt: string
   sizes: string
   phone?: Pair
-  eager?: boolean
 }
-const { light, dark, phone, alt, sizes, eager = false } = Astro.props
+const { light, dark, phone, alt, sizes } = Astro.props
 const NARROW = '(max-width: 47.99rem)'
-const DARK = '(prefers-color-scheme: dark)'
 
 const sourcesFor = async (src: ImageMetadata, media: string | undefined, sizesAttr: string) => {
   const widths = [390, 640, 960, 1280, 1920, src.width].filter((w, i, a) => w <= src.width && a.indexOf(w) === i)
@@ -29,25 +28,32 @@ const sourcesFor = async (src: ImageMetadata, media: string | undefined, sizesAt
     })),
   )
 }
-const groups = await Promise.all([
-  ...(phone
-    ? [sourcesFor(phone.dark, `${NARROW} and ${DARK}`, '100vw'), sourcesFor(phone.light, NARROW, '100vw')]
-    : []),
-  sourcesFor(dark, DARK, sizes),
-  sourcesFor(light, undefined, sizes),
-])
-const fallback = await getImage({ src: light, width: 1280, format: 'webp' })
+const variants = await Promise.all(
+  (['light', 'dark'] as const).map(async (mode) => {
+    const main = mode === 'light' ? light : dark
+    const narrow = phone ? await sourcesFor(phone[mode], NARROW, '100vw') : []
+    return {
+      mode,
+      main,
+      sources: [...narrow, ...(await sourcesFor(main, undefined, sizes))],
+      fallback: await getImage({ src: main, width: 1280, format: 'webp' }),
+    }
+  }),
+)
 ---
 
-<picture>
-  {groups.flat().map((s) => <source {...s} />)}
-  <img
-    src={fallback.src}
-    alt={alt}
-    width={light.width / 2}
-    height={light.height / 2}
-    loading={eager ? 'eager' : 'lazy'}
-    fetchpriority={eager ? 'high' : 'auto'}
-    decoding="async"
-  />
-</picture>
+{
+  variants.map((v) => (
+    <picture class={`shot shot-${v.mode}`}>
+      {v.sources.map((s) => <source {...s} />)}
+      <img
+        src={v.fallback.src}
+        alt={alt}
+        width={v.main.width / 2}
+        height={v.main.height / 2}
+        loading="lazy"
+        decoding="async"
+      />
+    </picture>
+  ))
+}

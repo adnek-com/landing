@@ -1,8 +1,9 @@
 # adnek landing page
 
 The public landing page for [adnek](https://github.com/adnek-com/adnek), privacy-first web analytics you run yourself.
-A static [Astro](https://astro.build) site: one page, no cookies, no third-party requests. The only script is a few lines
-that show the Copy buttons on code blocks; without it the page works the same.
+A static [Astro](https://astro.build) site: one page in English and German, no cookies, no third-party requests. The only scripts are a few lines
+that show the Copy buttons, place the header menus and switch the appearance, plus an inline line that applies a stored appearance before the
+first paint; without them the page works the same and follows the system appearance.
 
 ## Develop
 
@@ -19,10 +20,25 @@ pnpm preview   # serve dist/ locally
 
 | Path | What it is |
 |---|---|
-| `src/pages/index.astro` | The page: content, markup and its scoped styles |
-| `src/styles/tokens.css` | Design tokens mirrored from the app (`web/src/styles.css` in the adnek repo). Change colors there first, then copy them here |
-| `src/styles/global.css` | Base styles, type roles, buttons, frames and code panels |
-| `src/components/Shot.astro` | Product screenshots: AVIF/WebP, light and dark (follows `prefers-color-scheme`), a phone crop below 48rem |
+| `src/components/Landing.astro` | The page: markup, its scoped styles and the small script for Copy buttons and the appearance choice |
+| `src/pages/index.astro`, `src/pages/de/index.astro` | English at `/`, German at `/de/`; both render `Landing.astro` |
+| `src/i18n.ts` | All text, English and German. German is typed against English, so a missing key fails the type check |
+| `src/styles/tokens.css` | Design tokens mirrored from the app (`web/src/styles.css` in the adnek repo), light and dark in one block with `light-dark()`. Change colors there first, then copy them here |
+| `src/styles/global.css` | Base styles, type roles, buttons, frames, code panels, segmented control |
+| `src/components/Shot.astro` | Product screenshots: AVIF/WebP, a light and a dark picture (CSS shows the one for the theme), a phone crop below 48rem |
+
+### Languages and appearance
+
+Text lives in `src/i18n.ts`; add a key to `en` and the same key to `de`. A new language is a new dictionary (with its
+own `name`, written in that language, and `path`), an entry in `dicts`, a page under `src/pages/<lang>/` and a locale
+in the sitemap config; the language menu, `hreflang` alternates and `og:locale:alternate` pick it up from `dicts`.
+Nothing redirects by browser language.
+
+Both controls sit in the header as menus on the native Popover API (light dismiss and Esc come from the browser):
+a globe button with the current language opens the language list (works without JavaScript), and an icon button
+showing the current appearance (monitor, sun, moon) opens System, Light and Dark. The page follows the system
+appearance; Light or Dark is stored under `adnek_theme`, as in the app, and set on `<html data-theme>`; System removes
+the key. An inline script applies the stored choice before the first paint. The screenshots are English in both languages.
 | `src/assets/` | Screenshots (PNG at 2x, optimized at build time) and the self-hosted Geist fonts |
 | `src/pages/robots.txt.ts` | `robots.txt` pointing at the generated sitemap |
 | `public/og.png` | Social preview image (1200 × 630) |

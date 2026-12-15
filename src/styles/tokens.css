@@ -1,8 +1,9 @@
 /* adnek design tokens, mirrored from the app:
    https://github.com/adnek-com/adnek/blob/main/web/src/styles.css (primitives, semantic light/dark,
-   increase contrast, elevation, motion, type families). Keep the values in step with that file;
+   increase contrast, motion, type families). Keep the values in step with that file;
    do not invent colours here. Differences from the app, on purpose:
-   - Dark mode follows prefers-color-scheme only (the app also has a stored .dark choice).
+   - Light and dark are one block with light-dark(). The theme follows the system unless the visitor picks
+     Light or Dark in the footer, which sets <html data-theme> (same key as the app: adnek_theme).
    - Only the tokens this site uses are copied. */
 
 /* ---------- Fonts (SIL OFL 1.1, public/fonts/OFL.txt) ---------- */
@@ -55,40 +56,42 @@
 
   --teal-400: oklch(0.72 0.12 183); /* #29bdac */
   --teal-600: oklch(0.53 0.1 185); /* #007e73 */
+  --green-400: oklch(0.76 0.16 150); /* #58cd78 */
+  --green-600: oklch(0.52 0.13 150); /* #1d7d3e */
 }
 
-/* ---------- Semantic: light (default) ---------- */
+/* ---------- Semantic (light, dark) ---------- */
 :root {
   color-scheme: light dark;
-  --bg: var(--n-25);
-  --card: var(--n-0);
-  --muted: var(--n-100);
-  --subtle: var(--n-50);
-  --fg: var(--n-950);
-  --fg-muted: var(--n-600);
-  --fg-subtle: var(--n-550);
-  --border: var(--n-200);
-  --border-strong: var(--n-300);
-  --border-input: var(--n-475);
-  --primary: var(--n-950);
-  --primary-hover: var(--n-800);
-  --primary-active: var(--n-700);
-  --primary-fg: #ffffff;
-  --ring: var(--n-950);
+  --bg: light-dark(var(--n-25), var(--n-950));
+  --card: light-dark(var(--n-0), var(--n-925));
+  --muted: light-dark(var(--n-100), var(--n-850));
+  --subtle: light-dark(var(--n-50), var(--n-900));
+  --fg: light-dark(var(--n-950), var(--n-50));
+  --fg-muted: light-dark(var(--n-600), var(--n-400));
+  --fg-subtle: light-dark(var(--n-550), var(--n-425));
+  --border: light-dark(var(--n-200), var(--n-800));
+  --border-strong: light-dark(var(--n-300), var(--n-750));
+  --border-input: light-dark(var(--n-475), var(--n-490));
+  --primary: light-dark(var(--n-950), var(--n-50));
+  --primary-hover: light-dark(var(--n-800), var(--n-200));
+  --primary-active: light-dark(var(--n-700), var(--n-300));
+  --primary-fg: light-dark(#ffffff, var(--n-950));
+  --ring: light-dark(var(--n-950), var(--n-50));
   /* Teal is a data colour (series 1), never chrome. Used only where the page shows data. */
-  --brand: var(--teal-600);
-
-  --elev-floating:
-    0 8px 24px -6px oklch(0.17 0.005 250 / 0.14), 0 2px 6px -2px oklch(0.17 0.005 250 / 0.08);
+  --brand: light-dark(var(--teal-600), var(--teal-400));
+  --success: light-dark(var(--green-600), var(--green-400));
+  /* Floating layer (menus): the app's --shadow-floating; dark adds the 1 px top highlight. */
+  --shadow-c1: light-dark(oklch(0.17 0.005 250 / 0.14), oklch(0 0 0 / 0.6));
+  --shadow-c2: light-dark(oklch(0.17 0.005 250 / 0.08), transparent);
+  --shadow-hl: light-dark(transparent, oklch(1 0 0 / 0.06));
+  --shadow-floating: 0 8px 24px -6px var(--shadow-c1), 0 2px 6px -2px var(--shadow-c2), inset 0 1px 0 var(--shadow-hl);
 
   --material-opacity: 90%;
   --material-blur: 24px;
   --material-saturate: 1.3;
 
-  --duration-fast: 120ms;
-  --duration-base: 150ms;
-  --ease-enter: cubic-bezier(0.2, 0, 0, 1);
-
+  --radius-xs: 2px;
   --radius-sm: 4px;
   --radius-md: 6px;
   --radius-lg: 8px;
@@ -108,43 +111,19 @@
     --gutter: 1rem;
   }
 }
-
-/* ---------- Semantic: dark ---------- */
-@media (prefers-color-scheme: dark) {
-  :root {
-    --bg: var(--n-950);
-    --card: var(--n-925);
-    --muted: var(--n-850);
-    --subtle: var(--n-900);
-    --fg: var(--n-50);
-    --fg-muted: var(--n-400);
-    --fg-subtle: var(--n-425);
-    --border: var(--n-800);
-    --border-strong: var(--n-750);
-    --border-input: var(--n-490);
-    --primary: var(--n-50);
-    --primary-hover: var(--n-200);
-    --primary-active: var(--n-300);
-    --primary-fg: var(--n-950);
-    --ring: var(--n-50);
-    --brand: var(--teal-400);
-    --elev-floating: 0 8px 24px -6px oklch(0 0 0 / 0.6), inset 0 1px 0 oklch(1 0 0 / 0.06);
-  }
+:root[data-theme="light"] {
+  color-scheme: light;
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
 }
 
 /* ---------- Increase contrast ---------- */
 @media (prefers-contrast: more) {
   :root {
-    --fg-muted: var(--n-700);
-    --fg-subtle: var(--n-600);
-    --border: var(--n-475);
-  }
-}
-@media (prefers-contrast: more) and (prefers-color-scheme: dark) {
-  :root {
-    --fg-muted: var(--n-300);
-    --fg-subtle: var(--n-400);
-    --border: var(--n-490);
+    --fg-muted: light-dark(var(--n-700), var(--n-300));
+    --fg-subtle: light-dark(var(--n-600), var(--n-400));
+    --border: light-dark(var(--n-475), var(--n-490));
   }
 }
 

@@ -109,17 +109,17 @@ pre {
 
 /* ---------- Type (roles from the app's ramp, scaled for reading) ---------- */
 .display {
-  /* = the app's text-hero (3rem / 3.25rem, 600, −0.025em) at desktop widths. */
-  font-size: clamp(2.25rem, 1.65rem + 2.4vw, 3rem);
-  line-height: 1.0834;
+  /* The app's text-hero (3rem, 600, −0.025em), carried one step further for the page's single headline. */
+  font-size: clamp(2.5rem, 1.6rem + 3vw, 4rem);
+  line-height: 1.04;
   font-weight: 600;
-  letter-spacing: -0.025em;
+  letter-spacing: -0.035em;
   text-wrap: balance;
 }
 .h2 {
-  /* = text-kpi-display (1.75rem / 2rem, 600, −0.02em). */
-  font-size: 1.75rem;
-  line-height: 2.125rem;
+  /* text-kpi-display (1.75rem, 600, −0.02em), one step up on wide screens. */
+  font-size: clamp(1.75rem, 1.4rem + 1vw, 2.125rem);
+  line-height: 1.18;
   font-weight: 600;
   letter-spacing: -0.02em;
   text-wrap: balance;
@@ -209,6 +209,27 @@ pre {
 .frame img {
   width: 100%;
 }
+
+/* Screenshots: show the picture that matches the theme (Shot.astro renders both). */
+.shot {
+  display: block;
+}
+.shot-dark,
+:root[data-theme="dark"] .shot-light {
+  display: none;
+}
+:root[data-theme="dark"] .shot-dark {
+  display: block;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .shot-light {
+    display: none;
+  }
+  :root:not([data-theme="light"]) .shot-dark {
+    display: block;
+  }
+}
+
 .code {
   border: 1px solid var(--border);
   border-radius: var(--radius-lg);
@@ -248,11 +269,12 @@ pre {
 }
 .code pre {
   padding: 1rem;
-  overflow-x: auto;
   color: var(--fg);
 }
-.code pre:focus-visible {
-  outline-offset: -2px;
+/* No scrolling inside components: long lines wrap, at a character if they must. */
+pre {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
 }
 .code .c {
   color: var(--fg-subtle);

@@ -1,0 +1,1193 @@
+---
+// The whole landing page, rendered once per language (src/pages/index.astro = English, src/pages/de/index.astro
+// = German). Text comes from src/i18n.ts; layout and tokens follow the app's design system (monochrome chrome,
+// teal only for data, Geist, hairlines, 8 px radius, no motion the visitor did not cause).
+import geistUrl from '../assets/fonts/Geist-Variable.woff2?url'
+import funnelDark from '../assets/funnel-dark.png'
+import funnelLight from '../assets/funnel-light.png'
+import funnelPhoneDark from '../assets/funnel-phone-dark.png'
+import funnelPhoneLight from '../assets/funnel-phone-light.png'
+import overviewDark from '../assets/overview-dark.png'
+import overviewLight from '../assets/overview-light.png'
+import phoneDark from '../assets/phone-dark.png'
+import phoneLight from '../assets/phone-light.png'
+import Shot from './Shot.astro'
+import { dicts, doc, GH, type Lang } from '../i18n'
+import '../styles/global.css'
+
+interface Props {
+  lang: Lang
+}
+const { lang } = Astro.props
+const t = dicts[lang]
+const langs = Object.values(dicts)
+// Icons (Lucide, ISC licence): stroke paths drawn at 24 × 24, shown at 16 px.
+const icon = {
+  globe: '<circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/><path d="M2 12h20"/>',
+  system: '<rect width="20" height="14" x="2" y="3" rx="2"/><path d="M8 21h8"/><path d="M12 17v4"/>',
+  light: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/>',
+  dark: '<path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>',
+  check: '<path d="M20 6 9 17l-5-5"/>',
+}
+const themes = ['system', 'light', 'dark'] as const
+
+const base = import.meta.env.BASE_URL.replace(/\/$/, '')
+const url = (path: string) => new URL(`${base}${path}`, Astro.site).href
+const canonical = url(t.path)
+const ogImage = url('/og.png')
+const s = t.specimen
+const L = t.layer
+
+// Daily visitors of the demo shop (the Overview screenshot) and the 14 days before, for the dashboard pane.
+const current = [380, 170, 170, 330, 375, 330, 370, 375, 300, 310, 450, 450, 470, 410]
+const previous = [290, 210, 180, 260, 300, 280, 300, 290, 260, 250, 330, 350, 360, 320]
+const W = 280
+const H = 64
+const line = (values: number[]) =>
+  values.map((v, i) => `${((i / (values.length - 1)) * W).toFixed(1)},${(H - 4 - (v / 500) * (H - 8)).toFixed(1)}`).join(' ')
+const sparkCurrent = line(current)
+const sparkPrevious = line(previous)
+---
+
+<!doctype html>
+<html lang={t.lang}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <script is:inline>
+      // Before the first paint: apply a stored Light/Dark choice (same key as the app). No key = follow the system.
+      try {
+        const theme = localStorage.getItem('adnek_theme')
+        if (theme === 'light' || theme === 'dark') document.documentElement.dataset.theme = theme
+      } catch {}
+    </script>
+    <title>{t.title}</title>
+    <meta name="description" content={t.description} />
+    <link rel="canonical" href={canonical} />
+    {langs.map((d) => <link rel="alternate" hreflang={d.lang} href={url(d.path)} />)}
+    <link rel="alternate" hreflang="x-default" href={url(dicts.en.path)} />
+    <link rel="icon" href={`${base}/favicon.svg`} type="image/svg+xml" />
+    <link rel="preload" href={geistUrl} as="font" type="font/woff2" crossorigin />
+    <meta name="theme-color" content="#fafbfc" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0e1012" media="(prefers-color-scheme: dark)" />
+    <meta name="color-scheme" content="light dark" />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="adnek" />
+    <meta property="og:locale" content={t.ogLocale} />
+    {langs.filter((d) => d.lang !== lang).map((d) => <meta property="og:locale:alternate" content={d.ogLocale} />)}
+    <meta property="og:title" content={t.title} />
+    <meta property="og:description" content={t.description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={ogImage} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content={t.ogAlt} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={t.title} />
+    <meta name="twitter:description" content={t.description} />
+    <meta name="twitter:image" content={ogImage} />
+
+    <!--
+      No analytics on this page. If it ever gets any, it is adnek's own cookieless tracker, e.g.:
+      <script defer src="https://<your adnek instance>/adnek.js" data-site="<site id>"></script>
+    -->
+  </head>
+  <body>
+    <a class="skip" href="#main">{t.skip}</a>
+
+    <header class="bar">
+      <div class="wrap bar-inner">
+        <a class="wordmark" href={`${base}${t.path}`} aria-label={t.home}>adnek</a>
+        <nav aria-label={t.nav.label}>
+          <ul class="nav">
+            <li class="nav-wide"><a href="#privacy">{t.nav.privacy}</a></li>
+            <li class="nav-wide"><a href="#features">{t.nav.features}</a></li>
+            <li class="nav-wide"><a href="#install">{t.nav.install}</a></li>
+            <li><a href={doc('docs/README.md')}>{t.nav.docs}</a></li>
+            <li><a href={GH}>GitHub</a></li>
+          </ul>
+        </nav>
+        <!-- Language and appearance: two menus on the native Popover API (light dismiss and Esc for free).
+             The language menu works without JavaScript; the appearance button appears once the script runs. -->
+        <div class="tools">
+          <button type="button" class="tool" popovertarget="lang-menu" aria-label={`${t.prefs.language}: ${t.name}`}>
+            <svg class="i" viewBox="0 0 24 24" aria-hidden="true" set:html={icon.globe} />
+            <span class="tool-text">{t.name}</span>
+          </button>
+          <div id="lang-menu" class="menu" popover>
+            <ul aria-label={t.prefs.language}>
+              {
+                langs.map((d) => (
+                  <li>
+                    <a href={`${base}${d.path}`} hreflang={d.lang} lang={d.lang} aria-current={d.lang === lang ? 'page' : undefined}>
+                      {d.name}
+                      <svg class="i check" viewBox="0 0 24 24" aria-hidden="true" set:html={icon.check} />
+                    </a>
+                  </li>
+                ))
+              }
+            </ul>
+          </div>
+          <button type="button" class="tool theme-tool" popovertarget="theme-menu" aria-label={t.prefs.appearance} hidden>
+            {themes.map((v) => <svg class={`i theme-${v}`} viewBox="0 0 24 24" aria-hidden="true" set:html={icon[v]} />)}
+          </button>
+          <div id="theme-menu" class="menu" popover>
+            <div role="group" aria-label={t.prefs.appearance}>
+              {
+                themes.map((v) => (
+                  <button type="button" value={v} aria-pressed={v === 'system' ? 'true' : 'false'}>
+                    <svg class="i" viewBox="0 0 24 24" aria-hidden="true" set:html={icon[v]} />
+                    {t.prefs.themes[v]}
+                    <svg class="i check" viewBox="0 0 24 24" aria-hidden="true" set:html={icon.check} />
+                  </button>
+                ))
+              }
+            </div>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <main id="main">
+      <!-- Hero: one statement, then the page's signature: one pageview, before and after adnek. -->
+      <section class="hero" aria-labelledby="hero-title">
+        <div class="wrap">
+          <h1 id="hero-title" class="display hero-title">{t.hero.title}</h1>
+          <p class="lead hero-lead">{t.hero.lead}</p>
+          <div class="actions">
+            <a class="btn btn-primary" href="#install">{t.hero.install}</a>
+            <a class="btn btn-secondary" href={GH}>
+              <svg viewBox="0 0 16 16" aria-hidden="true" fill="currentColor"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"></path></svg>
+              {t.hero.source}
+            </a>
+          </div>
+          <p class="callout hero-note" set:html={t.hero.note} />
+        </div>
+
+        <div class="wrap">
+          <section id="privacy" class="pv-section" aria-labelledby="pv-title">
+            <h2 id="pv-title" class="sr-only">{s.title}</h2>
+            <div class="pv">
+              <div class="pv-col pv-sent">
+                <h3 class="pv-head">{s.sent}</h3>
+                <dl class="pv-list">
+                  <div><dt>{s.sentLabels.ip}</dt><dd><code><del>203.0.113.42</del><span class="sr-only"> ({s.notStored})</span></code></dd></div>
+                  <div><dt>{s.sentLabels.device}</dt><dd><code><del>Mozilla/5.0 (Macintosh; Intel Mac OS X 10.15; rv:133.0) Gecko/20100101 Firefox/133.0</del><span class="sr-only"> ({s.notStored})</span></code></dd></div>
+                  <div><dt>{s.sentLabels.page}</dt><dd><code>/pricing<del>?email=ana@example.com</del><span class="sr-only"> ({s.notStored})</span></code></dd></div>
+                  <div><dt>{s.sentLabels.from}</dt><dd><code>https://www.google.com/</code></dd></div>
+                  <div><dt>{s.sentLabels.cookie}</dt><dd class="muted">{s.none}</dd></div>
+                </dl>
+              </div>
+              <div class="pv-arrows" aria-hidden="true">
+                <span>→</span><span>→</span><span>→</span><span>→</span><span>→</span>
+              </div>
+              <div class="pv-col pv-stored">
+                <h3 class="pv-head">{s.stored}</h3>
+                <dl class="pv-list">
+                  <div><dt>{s.storedLabels.location}</dt><dd>{s.location}</dd></div>
+                  <div><dt>{s.storedLabels.device}</dt><dd>{s.device}</dd></div>
+                  <div><dt>{s.storedLabels.page}</dt><dd><code>/pricing</code></dd></div>
+                  <div><dt>{s.storedLabels.channel}</dt><dd>{s.channel}</dd></div>
+                  <div><dt>{s.storedLabels.visitor}</dt><dd><code>c41e9a07</code> <span class="muted">{s.daily}</span></dd></div>
+                </dl>
+              </div>
+            </div>
+            <p class="callout pv-foot" set:html={s.foot} />
+          </section>
+        </div>
+      </section>
+
+      <section class="section" aria-labelledby="overview-title">
+        <div class="wrap">
+          <div class="head">
+            <h2 id="overview-title" class="h2">{t.overview.title}</h2>
+            <p class="prose">{t.overview.body}</p>
+          </div>
+          <figure>
+            <div class="frame">
+              <Shot
+                light={overviewLight}
+                dark={overviewDark}
+                phone={{ light: phoneLight, dark: phoneDark }}
+                sizes="(min-width: 75rem) 72rem, calc(100vw - 2rem)"
+                alt={t.overview.alt}
+              />
+            </div>
+            <figcaption class="callout">{t.overview.caption}</figcaption>
+          </figure>
+        </div>
+      </section>
+
+      <section class="section" aria-labelledby="answers-title">
+        <div class="wrap split">
+          <div class="split-text">
+            <h2 id="answers-title" class="h2">{t.funnel.title}</h2>
+            <p class="prose">{t.funnel.p1}</p>
+            <p class="prose">{t.funnel.p2}</p>
+            <ul class="ticks">
+              {t.funnel.ticks.map((x) => <li>{x}</li>)}
+            </ul>
+          </div>
+          <figure class="split-media">
+            <div class="frame">
+              <Shot
+                light={funnelLight}
+                dark={funnelDark}
+                phone={{ light: funnelPhoneLight, dark: funnelPhoneDark }}
+                sizes="(min-width: 75rem) 47rem, (min-width: 64rem) 66vw, calc(100vw - 2rem)"
+                alt={t.funnel.alt}
+              />
+            </div>
+          </figure>
+        </div>
+      </section>
+
+      <!-- One number in four surfaces: the semantic layer, shown rather than claimed. -->
+      <section class="section" aria-labelledby="layer-title">
+        <div class="wrap">
+          <div class="head">
+            <h2 id="layer-title" class="h2">{L.title}</h2>
+            <p class="prose">{L.body}</p>
+          </div>
+          <div class="surfaces">
+            <figure class="surface">
+              <figcaption>{L.dashboard}</figcaption>
+              <div class="kpi">
+                <p class="kpi-label">{L.kpi}</p>
+                <p class="kpi-value">{L.value}</p>
+                <p class="kpi-delta">
+                  <span aria-hidden="true"><span class="up">↑ {L.delta}</span> <span class="muted">{L.vs}</span></span>
+                  <span class="sr-only">{L.deltaLabel}</span>
+                </p>
+                <svg class="spark" viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none" aria-hidden="true">
+                  <polyline class="spark-prev" points={sparkPrevious} />
+                  <polyline class="spark-cur" points={sparkCurrent} />
+                </svg>
+                <p class="callout">{L.range}</p>
+              </div>
+            </figure>
+            <figure class="surface">
+              <figcaption>{L.cli}</figcaption>
+              <pre><code><span class="c" aria-hidden="true">$ </span>adnek query --site 1 --metrics visitors \
+    --from 2026-11-27 --to 2026-12-10
+<span class="out">VISITORS
+<mark>3743</mark></span></code></pre>
+            </figure>
+            <figure class="surface">
+              <figcaption>{L.api}</figcaption>
+              <pre><code>curl -s https://analytics.example.com/api/v1/query \
+  -H "Authorization: Bearer $ADNEK_TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '&#123;"site_ids":[1],"metrics":["visitors"],
+       "from":"2026-11-27","to":"2026-12-10"&#125;'
+<span class="out">&#123;
+  "columns": [&#123;"id": "visitors", …&#125;],
+  "rows": [[<mark>3743</mark>]]
+&#125;</span></code></pre>
+            </figure>
+            <figure class="surface">
+              <figcaption>{L.mcp}</figcaption>
+              <div class="chat">
+                <p class="msg msg-you"><span class="who">{L.you}</span>{L.question}</p>
+                <p class="msg"><span class="who">{L.assistant}</span><span set:html={L.answer.replace(L.value, `<mark>${L.value}</mark>`)} /></p>
+                <p class="callout via" set:html={L.tool} />
+              </div>
+            </figure>
+          </div>
+          <figure class="code connect">
+            <figcaption><span>{L.connect}</span><button type="button" class="copy" hidden>{t.copy.copy}</button></figcaption>
+            <pre><code><span class="c"># analytics.example.com stands for your adnek instance</span>
+claude mcp add --transport http adnek https://analytics.example.com/mcp \
+  --header "Authorization: Bearer adks_..."</code></pre>
+          </figure>
+          <p class="after"><a class="link" href={doc('docs/api-and-mcp.md')}>{L.guide}</a></p>
+        </div>
+      </section>
+
+      <section id="features" class="section" aria-labelledby="features-title">
+        <div class="wrap">
+          <div class="head">
+            <h2 id="features-title" class="h2">{t.features.title}</h2>
+            <p class="prose">{t.features.intro}</p>
+          </div>
+          <dl class="sheet">
+            {
+              t.features.rows.map((r) => (
+                <div class="sheet-row">
+                  <dt class="h3">{r.term}</dt>
+                  <dd>
+                    <p class="prose">{r.body}</p>
+                    {'href' in r && r.href && (
+                      <p class="sheet-link">
+                        <a class="link" href={r.href}>{r.link}</a>
+                      </p>
+                    )}
+                  </dd>
+                </div>
+              ))
+            }
+          </dl>
+        </div>
+      </section>
+
+      <section id="install" class="section" aria-labelledby="install-title">
+        <div class="wrap">
+          <div class="head">
+            <h2 id="install-title" class="h2">{t.install.title}</h2>
+            <p class="prose">{t.install.body}</p>
+          </div>
+          <figure class="code">
+            <figcaption><span>{t.install.quickstart}</span><button type="button" class="copy" hidden>{t.copy.copy}</button></figcaption>
+            <pre><code>git clone https://github.com/adnek-com/adnek.git && cd adnek/deploy/compose
+echo "ADNEK_VERSION=0.0.1" > .env
+echo "ADNEK_DB_PASSWORD=$(openssl rand -hex 24)" >> .env
+echo "ADNEK_SECRET_KEY=$(openssl rand -base64 32)" >> .env
+docker compose pull adnek && docker compose up -d --wait
+docker compose exec adnek /adnek bootstrap --admin-email you@example.com \
+  --org "My Org" --site "My Site" --domain example.com</code></pre>
+          </figure>
+          <p class="callout after" set:html={t.install.note} />
+
+          <h3 class="h3 paths-title">{t.install.production}</h3>
+          <table class="paths" role="table">
+            <caption class="sr-only">{t.install.caption}</caption>
+            <thead role="rowgroup">
+              <tr role="row">
+                <th scope="col" role="columnheader">{t.install.head.guide}</th>
+                <th scope="col" role="columnheader">{t.install.head.fit}</th>
+                <th scope="col" role="columnheader">{t.install.head.scale}</th>
+              </tr>
+            </thead>
+            <tbody role="rowgroup">
+              {
+                t.install.paths.map((i) => (
+                  <tr role="row">
+                    <th scope="row" role="rowheader">
+                      <a href={doc(`docs/install/${i.path}`)}>{i.name}</a>
+                    </th>
+                    <td role="cell">{i.fit}</td>
+                    <td role="cell">{i.scale}</td>
+                  </tr>
+                ))
+              }
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="section" aria-labelledby="oss-title">
+        <div class="wrap pair">
+          <div>
+            <h2 id="oss-title" class="h2">{t.oss.title}</h2>
+            <p class="prose">{t.oss.body}</p>
+            <ul class="links">
+              {t.oss.links.map((l) => <li><a class="link" href={l.href}>{l.text}</a></li>)}
+            </ul>
+          </div>
+          <div>
+            <h2 class="h2">{t.oss.limitsTitle}</h2>
+            <p class="prose" set:html={t.oss.limitsBody} />
+            <ul class="ticks">
+              {t.oss.limits.map((l) => <li>{l}</li>)}
+            </ul>
+          </div>
+        </div>
+      </section>
+      <p class="sr-only" role="status" id="copy-status" data-done={t.copy.status}></p>
+    </main>
+
+    <footer class="footer">
+      <div class="wrap footer-inner">
+        <div>
+          <p class="wordmark">adnek</p>
+          <p class="callout">{t.footer.tagline}</p>
+        </div>
+        <nav aria-label={t.footer.nav}>
+          <ul class="footer-links">
+            <li><a href={GH}>{t.footer.links.github}</a></li>
+            <li><a href={doc('docs/README.md')}>{t.footer.links.docs}</a></li>
+            <li><a href={doc('CHANGELOG.md')}>{t.footer.links.changelog}</a></li>
+            <li><a href={doc('SECURITY.md')}>{t.footer.links.security}</a></li>
+            <li><a href={doc('LICENSE')}>{t.footer.links.license}</a></li>
+          </ul>
+        </nav>
+      </div>
+      <div class="wrap">
+        <p class="callout footer-note" set:html={t.footer.note(`${base}/fonts/OFL.txt`)} />
+      </div>
+    </footer>
+  </body>
+</html>
+
+<script>
+  // Copy buttons and the appearance choice. Both stay hidden without JavaScript; the page works the same.
+  const status = document.getElementById('copy-status')!
+  if (navigator.clipboard) {
+    for (const button of document.querySelectorAll<HTMLButtonElement>('.code .copy')) {
+      const idle = button.textContent ?? ''
+      const label = button.previousElementSibling?.textContent ?? ''
+      button.setAttribute('aria-label', `${idle}: ${label}`)
+      button.hidden = false
+      button.addEventListener('click', async () => {
+        const code = button.closest('figure')?.querySelector('pre')?.innerText.trim() ?? ''
+        await navigator.clipboard.writeText(code)
+        status.textContent = status.dataset.done ?? ''
+        setTimeout(() => (status.textContent = ''), 2000)
+      })
+    }
+  }
+
+  // Menus: placed under their button, right edges aligned (fixed, so they follow the sticky bar).
+  for (const menu of document.querySelectorAll<HTMLElement>('.menu[popover]')) {
+    menu.addEventListener('toggle', (event) => {
+      if ((event as ToggleEvent).newState !== 'open') return
+      const r = document.querySelector(`[popovertarget="${menu.id}"]`)!.getBoundingClientRect()
+      menu.style.top = `${r.bottom + 6}px`
+      menu.style.right = `${Math.max(8, document.documentElement.clientWidth - r.right)}px`
+    })
+  }
+
+  // Appearance. System = no stored key, follow the OS live (CSS does that). Light/Dark = stored under the app's key
+  // and set on <html data-theme>; the inline script in <head> applies it before the first paint.
+  const KEY = 'adnek_theme'
+  const root = document.documentElement
+  const themeMenu = document.getElementById('theme-menu')!
+  const themeTool = document.querySelector<HTMLButtonElement>('.theme-tool')!
+  const options = themeMenu.querySelectorAll<HTMLButtonElement>('button')
+  const label = themeTool.getAttribute('aria-label')
+  const show = (value: string) => {
+    options.forEach((b) => b.setAttribute('aria-pressed', String(b.value === value)))
+    const name = [...options].find((b) => b.value === value)?.textContent?.trim()
+    themeTool.setAttribute('aria-label', `${label}: ${name}`)
+  }
+  show(root.dataset.theme ?? 'system')
+  themeTool.hidden = false
+  for (const b of options) {
+    b.addEventListener('click', () => {
+      try {
+        if (b.value === 'system') localStorage.removeItem(KEY)
+        else localStorage.setItem(KEY, b.value)
+      } catch {}
+      if (b.value === 'system') delete root.dataset.theme
+      else root.dataset.theme = b.value
+      show(b.value)
+      themeMenu.hidePopover()
+      themeTool.focus()
+    })
+  }
+</script>
+
+<style>
+  /* Header: the one floating layer, so it gets the app's toolbar material. */
+  .bar {
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    border-bottom: 1px solid var(--border);
+    background: color-mix(in oklab, var(--bg) var(--material-opacity), transparent);
+    backdrop-filter: blur(var(--material-blur)) saturate(var(--material-saturate));
+  }
+  .bar-inner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    min-height: var(--toolbar-h);
+  }
+  .wordmark {
+    font-size: 1.25rem;
+    line-height: 1.5rem;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    color: var(--fg);
+    text-decoration: none;
+  }
+  .nav {
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
+    margin-right: -0.75rem;
+  }
+  .nav a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+    padding-inline: 0.75rem;
+    font-size: 0.9375rem;
+    color: var(--fg-muted);
+    text-decoration: none;
+  }
+  .nav a:hover {
+    color: var(--fg);
+  }
+  /* Tools: language and appearance after a thin rule, like the app's avatar after its rule. */
+  .bar-inner > nav {
+    margin-left: auto;
+  }
+  .tools {
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
+    margin-right: -0.5rem;
+  }
+  .tools::before {
+    content: "";
+    width: 1px;
+    height: 1.25rem;
+    margin-inline: 0.5rem 0.25rem;
+    background: var(--border-strong);
+  }
+  .nav {
+    margin-right: 0;
+  }
+  .i {
+    width: 1rem;
+    height: 1rem;
+    flex: none;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.75;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .tool {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
+    min-width: 2.75rem;
+    min-height: 2.75rem;
+    justify-content: center;
+    padding-inline: 0.625rem;
+    border: 0;
+    border-radius: var(--radius-md);
+    background: none;
+    color: var(--fg-muted);
+    font: 400 0.9375rem/1 var(--font-sans);
+    cursor: pointer;
+  }
+  .tool:hover,
+  .tool:has(+ .menu:popover-open) {
+    color: var(--fg);
+  }
+  .tool[hidden] {
+    display: none;
+  }
+  /* The appearance button shows the current choice: monitor (system), sun (light), moon (dark). */
+  .theme-tool .i:not(.theme-system),
+  :root[data-theme] .theme-tool .theme-system {
+    display: none;
+  }
+  :root[data-theme="light"] .theme-tool .theme-light,
+  :root[data-theme="dark"] .theme-tool .theme-dark {
+    display: block;
+  }
+
+  /* Menus: the app's floating layer (card, hairline, floating shadow, 8 px radius, 4 px inset items). */
+  .menu {
+    position: fixed;
+    inset: auto;
+    margin: 0;
+    min-width: 11rem;
+    max-height: min(24rem, calc(100vh - 5rem));
+    overflow: auto;
+    padding: 4px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    background: var(--card);
+    color: var(--fg);
+    box-shadow: var(--shadow-floating);
+    opacity: 0;
+    transform: translateY(-4px);
+    transition:
+      opacity 120ms cubic-bezier(0.4, 0, 1, 1),
+      transform 120ms cubic-bezier(0.4, 0, 1, 1),
+      overlay 120ms allow-discrete,
+      display 120ms allow-discrete;
+  }
+  .menu:popover-open {
+    opacity: 1;
+    transform: none;
+    transition-duration: 150ms;
+    transition-timing-function: cubic-bezier(0.2, 0, 0, 1);
+  }
+  @starting-style {
+    .menu:popover-open {
+      opacity: 0;
+      transform: translateY(-4px);
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .menu,
+    .menu:popover-open {
+      transform: none;
+    }
+  }
+  .menu a,
+  .menu button {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    width: 100%;
+    min-height: 2rem;
+    padding: 0 0.5rem;
+    border: 0;
+    border-radius: var(--radius-sm);
+    background: none;
+    color: var(--fg);
+    font: 400 0.875rem/1.25rem var(--font-sans);
+    text-align: left;
+    text-decoration: none;
+    cursor: pointer;
+  }
+  .menu a:hover,
+  .menu button:hover {
+    background: var(--muted);
+  }
+  .menu a:focus-visible,
+  .menu button:focus-visible {
+    outline-offset: -2px;
+  }
+  .menu .i:not(.check) {
+    color: var(--fg-muted);
+  }
+  .check {
+    margin-left: auto;
+    visibility: hidden;
+  }
+  [aria-current="page"] > .check,
+  [aria-pressed="true"] > .check {
+    visibility: visible;
+  }
+  [aria-current="page"],
+  [aria-pressed="true"] {
+    font-weight: 500;
+  }
+  @media (pointer: coarse) {
+    .menu a,
+    .menu button {
+      min-height: 2.75rem;
+    }
+  }
+  @media (width < 48rem) {
+    .tool-text {
+      display: none;
+    }
+  }
+  @media (width < 48rem) {
+    .nav-wide {
+      display: none;
+    }
+  }
+
+  /* Hero: statement, lead, actions on one left edge; the before/after panels below span the full measure. */
+  .hero {
+    padding-top: 5rem;
+    padding-bottom: 6rem;
+  }
+  .hero-title {
+    max-width: 15em;
+  }
+  .hero-lead {
+    max-width: 40rem;
+    margin-top: 1.5rem;
+  }
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    margin-top: 2rem;
+  }
+  .hero-note {
+    margin-top: 1rem;
+  }
+  @media (width < 48rem) {
+    .hero {
+      padding-top: 3rem;
+      padding-bottom: 4rem;
+    }
+  }
+
+  /* Before/after: two panels whose rows line up (subgrid), an arrow per row between them. Left = what arrives,
+     on the quieter --subtle surface; right = what adnek keeps, on a card. One line per value, ellipsis if long. */
+  .pv-section {
+    margin-top: 4rem;
+    scroll-margin-top: calc(var(--toolbar-h) + 1.5rem);
+  }
+  .pv {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 2.5rem minmax(0, 1fr);
+    grid-template-rows: auto repeat(5, auto);
+  }
+  .pv-col,
+  .pv-arrows {
+    display: grid;
+    grid-row: 1 / -1;
+    grid-template-rows: subgrid;
+  }
+  .pv-col {
+    border: 1px solid var(--border);
+    border-radius: var(--radius-xl);
+  }
+  .pv-sent {
+    background: var(--subtle);
+  }
+  .pv-stored {
+    background: var(--card);
+  }
+  .pv-head {
+    padding: 0.875rem 1.25rem;
+    border-bottom: 1px solid var(--border);
+    font-size: 0.8125rem;
+    line-height: 1.125rem;
+    font-weight: 600;
+    color: var(--fg-muted);
+  }
+  .pv-list {
+    display: grid;
+    grid-row: 2 / -1;
+    grid-template-rows: subgrid;
+  }
+  .pv-list > div {
+    display: grid;
+    grid-template-columns: 5.5rem minmax(0, 1fr);
+    gap: 1rem;
+    align-items: baseline;
+    padding: 0.75rem 1.25rem;
+  }
+  .pv-list > div + div {
+    border-top: 1px solid var(--border);
+  }
+  .pv-list dt {
+    font-size: 0.8125rem;
+    line-height: 1.25rem;
+    color: var(--fg-muted);
+  }
+  .pv-list dd {
+    position: relative; /* keeps the sr-only note inside the clipped cell, so it adds no page width */
+    margin: 0;
+    min-width: 0;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    font-size: 0.9375rem;
+    line-height: 1.25rem;
+  }
+  .pv-list code {
+    font-size: 0.8125rem;
+  }
+  .pv del {
+    color: var(--fg-subtle);
+    text-decoration-thickness: 1px;
+  }
+  .pv-arrows {
+    grid-column: 2;
+    grid-row: 2 / -1;
+  }
+  .pv-arrows span {
+    display: grid;
+    place-items: center;
+    color: var(--fg-subtle);
+  }
+  .pv-col.pv-sent {
+    grid-column: 1;
+  }
+  .pv-col.pv-stored {
+    grid-column: 3;
+  }
+  .pv-foot {
+    max-width: 44rem;
+    margin-top: 1rem;
+  }
+  /* Narrow: the panels stack, arrows go; each panel keeps its own rows. */
+  @media (width < 48rem) {
+    .pv {
+      grid-template-columns: minmax(0, 1fr);
+      grid-template-rows: none;
+      gap: 0.75rem;
+    }
+    .pv-col,
+    .pv-list {
+      display: block;
+      grid-row: auto;
+    }
+    .pv-col.pv-sent,
+    .pv-col.pv-stored {
+      grid-column: 1;
+    }
+    .pv-arrows {
+      display: none;
+    }
+    .pv-head,
+    .pv-list > div {
+      padding-inline: 1rem;
+    }
+  }
+
+  /* Section head: one measure for every section. */
+  .head {
+    max-width: 44rem;
+    margin-bottom: 3rem;
+  }
+  .head .prose {
+    margin-top: 1rem;
+  }
+  figure > .callout {
+    margin-top: 0.875rem;
+  }
+  .after {
+    margin-top: 0.875rem;
+  }
+
+  /* Split: text 4 columns, media 8 on the 12-column grid (2rem gutters). */
+  .split {
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    gap: 2rem;
+    align-items: start;
+  }
+  .split-text {
+    grid-column: span 4;
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+  }
+  .split-media {
+    grid-column: span 8;
+  }
+  .split-text .h2 {
+    margin-bottom: 0.25rem;
+  }
+  @media (width < 64rem) {
+    .split-text,
+    .split-media {
+      grid-column: 1 / -1;
+    }
+    .split-text {
+      max-width: 44rem;
+    }
+  }
+
+  .ticks {
+    display: grid;
+    gap: 0.5rem;
+    margin-top: 0.5rem;
+  }
+  .ticks li {
+    position: relative;
+    padding-left: 1.125rem;
+    font-size: 0.9375rem;
+    line-height: 1.375rem;
+  }
+  /* The app's "current tick": a 2 px ink bar, here as the list marker. */
+  .ticks li::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 0.25rem;
+    width: 2px;
+    height: 0.875rem;
+    border-radius: 1px;
+    background: var(--fg);
+  }
+
+  /* Surfaces: 2 × 2, equal heights per row by grid, one column below 64rem. */
+  .surfaces {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1rem;
+  }
+  .surface {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    background: var(--card);
+  }
+  .surface figcaption {
+    display: flex;
+    align-items: center;
+    min-height: 2.5rem;
+    padding: 0.25rem 1rem;
+    border-bottom: 1px solid var(--border);
+    font-size: 0.8125rem;
+    line-height: 1.125rem;
+    color: var(--fg-muted);
+  }
+  .surface pre {
+    flex: 1;
+    padding: 1rem;
+    font-size: 0.75rem;
+    line-height: 1.25rem;
+  }
+  .surface .c {
+    color: var(--fg-subtle);
+  }
+  .surface .out {
+    color: var(--fg-muted);
+  }
+  /* The one number: tabular, ink, underlined in the data colour wherever it appears. */
+  .surfaces :global(mark) {
+    background: none;
+    color: var(--fg);
+    font-weight: 600;
+    text-decoration: underline 2px var(--brand);
+    text-underline-offset: 0.25em;
+  }
+  .kpi {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: 0.25rem;
+    padding: 1rem;
+  }
+  .kpi-label {
+    font-size: 0.8125rem;
+    line-height: 1.125rem;
+    font-weight: 600;
+    color: var(--fg-muted);
+  }
+  .kpi-value {
+    font-size: 1.75rem;
+    line-height: 2rem;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+  }
+  .kpi-delta {
+    font-size: 0.8125rem;
+    line-height: 1.125rem;
+  }
+  .up {
+    color: var(--success);
+    font-weight: 500;
+  }
+  .spark {
+    width: 100%;
+    height: 4rem;
+    margin-block: 0.75rem 0.25rem;
+    overflow: visible;
+  }
+  .spark polyline {
+    fill: none;
+    stroke-width: 2;
+    stroke-linejoin: round;
+    stroke-linecap: round;
+    vector-effect: non-scaling-stroke;
+  }
+  .spark-cur {
+    stroke: var(--brand);
+  }
+  .spark-prev {
+    stroke: var(--border-input);
+    stroke-dasharray: 4 4;
+    stroke-width: 1.5;
+  }
+  .chat {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: 0.75rem;
+    padding: 1rem;
+    font-size: 0.875rem;
+    line-height: 1.25rem;
+  }
+  .msg {
+    display: flex;
+    flex-direction: column;
+    gap: 0.125rem;
+    max-width: 34rem;
+  }
+  .who {
+    font-size: 0.75rem;
+    line-height: 1rem;
+    font-weight: 500;
+    color: var(--fg-muted);
+  }
+  .msg-you {
+    align-self: flex-end;
+    padding: 0.5rem 0.75rem;
+    border-radius: var(--radius-lg);
+    background: var(--muted);
+  }
+  .via {
+    margin-top: auto;
+  }
+  .via :global(code) {
+    font-size: 0.75rem;
+  }
+  .connect {
+    margin-top: 1rem;
+  }
+  @media (width < 64rem) {
+    .surfaces {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
+  /* Datasheet: term 3 columns, text 7, on the 12-column grid. */
+  .sheet-row {
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    gap: 0.5rem 2rem;
+    padding-block: 1.25rem;
+    border-top: 1px solid var(--border);
+  }
+  .sheet-row:last-child {
+    border-bottom: 1px solid var(--border);
+  }
+  .sheet-row dt {
+    grid-column: span 3;
+  }
+  .sheet-row dd {
+    grid-column: span 7;
+    margin: 0;
+  }
+  .sheet-link {
+    margin-top: 0.375rem;
+    font-size: 0.9375rem;
+  }
+  @media (width < 48rem) {
+    .sheet-row dt,
+    .sheet-row dd {
+      grid-column: 1 / -1;
+    }
+  }
+
+  /* Install paths: rows on a 3-column grid. */
+  .paths-title {
+    margin-top: 3.5rem;
+    margin-bottom: 1rem;
+  }
+  .paths {
+    display: block;
+    width: 100%;
+    font-size: 0.9375rem;
+    line-height: 1.375rem;
+  }
+  .paths thead,
+  .paths tbody {
+    display: block;
+  }
+  .paths tr {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    column-gap: 2rem;
+    border-bottom: 1px solid var(--border);
+  }
+  .paths th,
+  .paths td {
+    padding: 0.875rem 0;
+    text-align: left;
+  }
+  .paths thead tr {
+    border-bottom-color: var(--border-strong);
+  }
+  .paths thead th {
+    padding-top: 0;
+    font-size: 0.8125rem;
+    line-height: 1.125rem;
+    font-weight: 600;
+    color: var(--fg-muted);
+  }
+  .paths tbody th {
+    font-weight: 500;
+  }
+  .paths tbody td {
+    color: var(--fg-muted);
+  }
+  .paths a {
+    color: var(--fg);
+    text-decoration: underline;
+    text-decoration-color: var(--border-strong);
+    text-underline-offset: 0.2em;
+  }
+  .paths a:hover {
+    text-decoration-color: currentColor;
+  }
+  @media (width < 48rem) {
+    .paths thead {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+    }
+    .paths tr {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 0.25rem;
+      padding-block: 1rem;
+    }
+    .paths th,
+    .paths td {
+      padding: 0;
+    }
+  }
+
+  /* Open source / limitations: 6-6, equal heights by grid. */
+  .pair {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 3rem 2rem;
+  }
+  .pair > div {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+  }
+  .links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 1.5rem;
+    margin-top: 0.25rem;
+  }
+  @media (width < 48rem) {
+    .pair {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
+  /* Footer */
+  .footer {
+    border-top: 1px solid var(--border);
+    padding-block: 3rem 2.5rem;
+  }
+  .footer-inner {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 1.5rem 3rem;
+  }
+  .footer .wordmark {
+    margin-bottom: 0.25rem;
+  }
+  .footer-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 0.25rem;
+    margin: -0.625rem -0.75rem 0 0;
+  }
+  .footer-links a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+    padding-inline: 0.75rem;
+    font-size: 0.9375rem;
+    color: var(--fg-muted);
+    text-decoration: none;
+  }
+  .footer-links a:hover {
+    color: var(--fg);
+  }
+  @media (width < 48rem) {
+    .footer-links {
+      margin-left: -0.75rem;
+      margin-right: 0;
+    }
+  }
+  .footer-note {
+    margin-top: 2rem;
+    padding-top: 1.5rem;
+    border-top: 1px solid var(--border);
+  }
+</style>
