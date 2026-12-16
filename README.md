@@ -46,8 +46,11 @@ the key. An inline script applies the stored choice before the first paint. The 
 
 ### Screenshots
 
-The screenshots come from a local adnek instance with demo data ("Demo shop", range Nov 27 – Dec 10, 2026, compared
-with the previous period), taken with Playwright at device scale factor 2 in light and dark:
+The screenshots come from a local adnek instance with demo data ("Demo shop", loaded with
+`deploy/compose/demo-ecommerce.sql` from the adnek repo; range Nov 27 – Dec 10, 2026, compared with the previous period),
+taken with Playwright at device scale factor 2 in light and dark, signed in as a viewer named "Demo User"
+(`adnek user create --role viewer --name "Demo User"`). Last taken from develop 793bde8 (December 16, 2026). The figures
+in `src/i18n.ts` (3,743 visitors, 24 %, Search 1,550, the funnel steps) must match the screenshots.
 
 | File | Page | Viewport | Clip |
 |---|---|---|---|

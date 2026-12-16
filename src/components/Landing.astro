@@ -225,9 +225,6 @@ const sparkPrevious = line(previous)
             <h2 id="answers-title" class="h2">{t.funnel.title}</h2>
             <p class="prose">{t.funnel.p1}</p>
             <p class="prose">{t.funnel.p2}</p>
-            <ul class="ticks">
-              {t.funnel.ticks.map((x) => <li>{x}</li>)}
-            </ul>
           </div>
           <figure class="split-media">
             <div class="frame">
@@ -257,7 +254,7 @@ const sparkPrevious = line(previous)
                 <p class="kpi-label">{L.kpi}</p>
                 <p class="kpi-value">{L.value}</p>
                 <p class="kpi-delta">
-                  <span aria-hidden="true"><span class="up">↑ {L.delta}</span> <span class="muted">{L.vs}</span></span>
+                  <span aria-hidden="true"><span class="up">↗ +{L.delta}</span> <span class="muted">{L.vs}</span></span>
                   <span class="sr-only">{L.deltaLabel}</span>
                 </p>
                 <svg class="spark" viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none" aria-hidden="true">
@@ -265,6 +262,14 @@ const sparkPrevious = line(previous)
                   <polyline class="spark-cur" points={sparkCurrent} />
                 </svg>
                 <p class="callout">{L.range}</p>
+              </div>
+            </figure>
+            <figure class="surface">
+              <figcaption>{L.mcp}</figcaption>
+              <div class="chat">
+                <p class="msg msg-you"><span class="who">{L.you}</span>{L.question}</p>
+                <p class="msg"><span class="who">{L.assistant}</span><span set:html={L.answer.replace(L.value, `<mark>${L.value}</mark>`)} /></p>
+                <p class="callout via" set:html={L.tool} />
               </div>
             </figure>
             <figure class="surface">
@@ -286,20 +291,11 @@ const sparkPrevious = line(previous)
   "rows": [[<mark>3743</mark>]]
 &#125;</span></code></pre>
             </figure>
-            <figure class="surface">
-              <figcaption>{L.mcp}</figcaption>
-              <div class="chat">
-                <p class="msg msg-you"><span class="who">{L.you}</span>{L.question}</p>
-                <p class="msg"><span class="who">{L.assistant}</span><span set:html={L.answer.replace(L.value, `<mark>${L.value}</mark>`)} /></p>
-                <p class="callout via" set:html={L.tool} />
-              </div>
-            </figure>
           </div>
           <figure class="code connect">
             <figcaption><span>{L.connect}</span><button type="button" class="copy" hidden>{t.copy.copy}</button></figcaption>
-            <pre><code><span class="c"># analytics.example.com stands for your adnek instance</span>
-claude mcp add --transport http adnek https://analytics.example.com/mcp \
-  --header "Authorization: Bearer adks_..."</code></pre>
+            <pre><code><span class="c"># analytics.example.com stands for your adnek instance; sign in over OAuth when asked</span>
+claude mcp add --transport http adnek https://analytics.example.com/mcp</code></pre>
           </figure>
           <p class="after"><a class="link" href={doc('docs/api-and-mcp.md')}>{L.guide}</a></p>
         </div>
@@ -340,12 +336,12 @@ claude mcp add --transport http adnek https://analytics.example.com/mcp \
           <figure class="code">
             <figcaption><span>{t.install.quickstart}</span><button type="button" class="copy" hidden>{t.copy.copy}</button></figcaption>
             <pre><code>git clone https://github.com/adnek-com/adnek.git && cd adnek/deploy/compose
-echo "ADNEK_VERSION=0.0.1" > .env
+echo "ADNEK_VERSION=0.0.2" > .env
 echo "ADNEK_DB_PASSWORD=$(openssl rand -hex 24)" >> .env
 echo "ADNEK_SECRET_KEY=$(openssl rand -base64 32)" >> .env
 docker compose pull adnek && docker compose up -d --wait
 docker compose exec adnek /adnek bootstrap --admin-email you@example.com \
-  --org "My Org" --site "My Site" --domain example.com</code></pre>
+  --org "My Org" --site "My website" --domain example.com --timezone Europe/Berlin</code></pre>
           </figure>
           <p class="callout after" set:html={t.install.note} />
 
@@ -366,8 +362,8 @@ docker compose exec adnek /adnek bootstrap --admin-email you@example.com \
                     <th scope="row" role="rowheader">
                       <a href={doc(`docs/install/${i.path}`)}>{i.name}</a>
                     </th>
-                    <td role="cell">{i.fit}</td>
-                    <td role="cell">{i.scale}</td>
+                    <td role="cell" data-label={t.install.head.fit}>{i.fit}</td>
+                    <td role="cell" data-label={t.install.head.scale}>{i.scale}</td>
                   </tr>
                 ))
               }
@@ -502,11 +498,15 @@ docker compose exec adnek /adnek bootstrap --admin-email you@example.com \
     color: var(--fg);
     text-decoration: none;
   }
+  a.wordmark {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+  }
   .nav {
     display: flex;
     align-items: center;
     gap: 0.25rem;
-    margin-right: -0.75rem;
   }
   .nav a {
     display: inline-flex;
@@ -528,7 +528,7 @@ docker compose exec adnek /adnek bootstrap --admin-email you@example.com \
     display: flex;
     align-items: center;
     gap: 0.25rem;
-    margin-right: -0.5rem;
+    margin-right: -0.875rem; /* the last icon's edge, not its 44 px hit area, sits on the content edge */
   }
   .tools::before {
     content: "";
@@ -536,9 +536,6 @@ docker compose exec adnek /adnek bootstrap --admin-email you@example.com \
     height: 1.25rem;
     margin-inline: 0.5rem 0.25rem;
     background: var(--border-strong);
-  }
-  .nav {
-    margin-right: 0;
   }
   .i {
     width: 1rem;
@@ -586,6 +583,9 @@ docker compose exec adnek /adnek bootstrap --admin-email you@example.com \
   .menu {
     position: fixed;
     inset: auto;
+    /* Without JavaScript: under the bar at the right edge. The script places it under its button. */
+    top: var(--toolbar-h);
+    right: var(--gutter);
     margin: 0;
     min-width: 11rem;
     max-height: min(24rem, calc(100vh - 5rem));
@@ -598,17 +598,16 @@ docker compose exec adnek /adnek bootstrap --admin-email you@example.com \
     box-shadow: var(--shadow-floating);
     opacity: 0;
     transform: translateY(-4px);
-    transition:
-      opacity 120ms cubic-bezier(0.4, 0, 1, 1),
-      transform 120ms cubic-bezier(0.4, 0, 1, 1),
-      overlay 120ms allow-discrete,
-      display 120ms allow-discrete;
+    /* Exit: the same ease-out at 0.75 × the enter duration (the app's rule). */
+    transition-property: opacity, transform, overlay, display;
+    transition-duration: calc(var(--duration-base) * 0.75);
+    transition-timing-function: var(--ease-out);
+    transition-behavior: allow-discrete;
   }
   .menu:popover-open {
     opacity: 1;
     transform: none;
-    transition-duration: 150ms;
-    transition-timing-function: cubic-bezier(0.2, 0, 0, 1);
+    transition-duration: var(--duration-base);
   }
   @starting-style {
     .menu:popover-open {
@@ -658,10 +657,6 @@ docker compose exec adnek /adnek bootstrap --admin-email you@example.com \
   [aria-pressed="true"] > .check {
     visibility: visible;
   }
-  [aria-current="page"],
-  [aria-pressed="true"] {
-    font-weight: 500;
-  }
   @media (pointer: coarse) {
     .menu a,
     .menu button {
@@ -688,7 +683,7 @@ docker compose exec adnek /adnek bootstrap --admin-email you@example.com \
     max-width: 15em;
   }
   .hero-lead {
-    max-width: 40rem;
+    max-width: 44rem;
     margin-top: 1.5rem;
   }
   .actions {
@@ -708,14 +703,14 @@ docker compose exec adnek /adnek bootstrap --admin-email you@example.com \
   }
 
   /* Before/after: two panels whose rows line up (subgrid), an arrow per row between them. Left = what arrives,
-     on the quieter --subtle surface; right = what adnek keeps, on a card. One line per value, ellipsis if long. */
+     recessed on the page background; right = what adnek keeps, on a card (same order in light and dark). One line per value, ellipsis if long. */
   .pv-section {
     margin-top: 4rem;
     scroll-margin-top: calc(var(--toolbar-h) + 1.5rem);
   }
   .pv {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) 2.5rem minmax(0, 1fr);
+    grid-template-columns: minmax(0, 1fr) 2rem minmax(0, 1fr);
     grid-template-rows: auto repeat(5, auto);
   }
   .pv-col,
@@ -729,7 +724,7 @@ docker compose exec adnek /adnek bootstrap --admin-email you@example.com \
     border-radius: var(--radius-xl);
   }
   .pv-sent {
-    background: var(--subtle);
+    background: var(--bg);
   }
   .pv-stored {
     background: var(--card);
@@ -739,7 +734,7 @@ docker compose exec adnek /adnek bootstrap --admin-email you@example.com \
     border-bottom: 1px solid var(--border);
     font-size: 0.8125rem;
     line-height: 1.125rem;
-    font-weight: 600;
+    font-weight: 500;
     color: var(--fg-muted);
   }
   .pv-list {
@@ -872,29 +867,22 @@ docker compose exec adnek /adnek bootstrap --admin-email you@example.com \
     gap: 0.5rem;
     margin-top: 0.5rem;
   }
+  /* A plain list: the ink tick is the app's "current row" signature and stays there. */
   .ticks li {
-    position: relative;
-    padding-left: 1.125rem;
+    margin-left: 1.125rem;
+    list-style: disc;
     font-size: 0.9375rem;
     line-height: 1.375rem;
   }
-  /* The app's "current tick": a 2 px ink bar, here as the list marker. */
-  .ticks li::before {
-    content: "";
-    position: absolute;
-    left: 0;
-    top: 0.25rem;
-    width: 2px;
-    height: 0.875rem;
-    border-radius: 1px;
-    background: var(--fg);
+  .ticks li::marker {
+    color: var(--fg-subtle);
   }
 
   /* Surfaces: 2 × 2, equal heights per row by grid, one column below 64rem. */
   .surfaces {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 1rem;
+    gap: 2rem;
   }
   .surface {
     display: flex;
@@ -912,6 +900,7 @@ docker compose exec adnek /adnek bootstrap --admin-email you@example.com \
     border-bottom: 1px solid var(--border);
     font-size: 0.8125rem;
     line-height: 1.125rem;
+    font-weight: 500;
     color: var(--fg-muted);
   }
   .surface pre {
@@ -944,7 +933,7 @@ docker compose exec adnek /adnek bootstrap --admin-email you@example.com \
   .kpi-label {
     font-size: 0.8125rem;
     line-height: 1.125rem;
-    font-weight: 600;
+    font-weight: 500;
     color: var(--fg-muted);
   }
   .kpi-value {
@@ -1016,7 +1005,7 @@ docker compose exec adnek /adnek bootstrap --admin-email you@example.com \
     font-size: 0.75rem;
   }
   .connect {
-    margin-top: 1rem;
+    margin-top: 2rem;
   }
   @media (width < 64rem) {
     .surfaces {
@@ -1024,7 +1013,7 @@ docker compose exec adnek /adnek bootstrap --admin-email you@example.com \
     }
   }
 
-  /* Datasheet: term 3 columns, text 7, on the 12-column grid. */
+  /* Datasheet: term 4 columns, text 7, on the 12-column grid (text starts on the edge of the funnel shot). */
   .sheet-row {
     display: grid;
     grid-template-columns: repeat(12, minmax(0, 1fr));
@@ -1036,7 +1025,7 @@ docker compose exec adnek /adnek bootstrap --admin-email you@example.com \
     border-bottom: 1px solid var(--border);
   }
   .sheet-row dt {
-    grid-column: span 3;
+    grid-column: span 4;
   }
   .sheet-row dd {
     grid-column: span 7;
@@ -1086,7 +1075,7 @@ docker compose exec adnek /adnek bootstrap --admin-email you@example.com \
     padding-top: 0;
     font-size: 0.8125rem;
     line-height: 1.125rem;
-    font-weight: 600;
+    font-weight: 500;
     color: var(--fg-muted);
   }
   .paths tbody th {
@@ -1120,6 +1109,19 @@ docker compose exec adnek /adnek bootstrap --admin-email you@example.com \
     .paths th,
     .paths td {
       padding: 0;
+    }
+    /* The column heads are hidden here, so each value carries its own. */
+    .paths td::before {
+      content: attr(data-label) ": ";
+      color: var(--fg-subtle);
+    }
+  }
+  @media (pointer: coarse) {
+    .paths a,
+    .links a {
+      display: inline-flex;
+      align-items: center;
+      min-height: 2.75rem;
     }
   }
 

@@ -248,6 +248,7 @@ pre {
   border-bottom: 1px solid var(--border);
   font-size: 0.8125rem;
   line-height: 1.125rem;
+  font-weight: 500;
   color: var(--fg-muted);
 }
 /* Copy: a quiet text button (the app's ghost button), visible only when the Clipboard API is there. */
@@ -264,6 +265,11 @@ pre {
   background: var(--muted);
   color: var(--fg);
 }
+@media (pointer: coarse) {
+  .copy {
+    min-height: 2.75rem;
+  }
+}
 .copy[hidden] {
   display: none;
 }
@@ -271,10 +277,11 @@ pre {
   padding: 1rem;
   color: var(--fg);
 }
-/* No scrolling inside components: long lines wrap, at a character if they must. */
+/* Code keeps its lines: wrapping inside a token (a flag, a date) would make a command wrong when copied by eye.
+   Long lines scroll sideways on narrow screens; the one exception to "no scrolling inside components". */
 pre {
-  white-space: pre-wrap;
-  overflow-wrap: anywhere;
+  white-space: pre;
+  overflow-x: auto;
 }
 .code .c {
   color: var(--fg-subtle);

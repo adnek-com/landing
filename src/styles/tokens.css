@@ -1,9 +1,9 @@
 /* adnek design tokens, mirrored from the app:
    https://github.com/adnek-com/adnek/blob/main/web/src/styles.css (primitives, semantic light/dark,
-   increase contrast, motion, type families). Keep the values in step with that file;
+   increase contrast, motion, type families). Last compared with develop 793bde8. Keep the values in step with that file;
    do not invent colours here. Differences from the app, on purpose:
    - Light and dark are one block with light-dark(). The theme follows the system unless the visitor picks
-     Light or Dark in the footer, which sets <html data-theme> (same key as the app: adnek_theme).
+     Light or Dark in the header, which sets <html data-theme> (same key as the app: adnek_theme).
    - Only the tokens this site uses are copied. */
 
 /* ---------- Fonts (SIL OFL 1.1, public/fonts/OFL.txt) ---------- */
@@ -99,7 +99,11 @@
 
   --page-wide: 72rem;
   --gutter: 1.5rem;
-  --toolbar-h: 3.5rem;
+  --toolbar-h: 3.5rem; /* landing only: the app uses 3.25rem (3.75rem on touch) */
+
+  /* Motion: exits use the same ease-out at 0.75 × the enter duration. */
+  --duration-base: 150ms;
+  --ease-out: cubic-bezier(0.2, 0, 0, 1);
 
   --font-sans:
     "Geist", "Geist Fallback", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto,
@@ -124,6 +128,7 @@
     --fg-muted: light-dark(var(--n-700), var(--n-300));
     --fg-subtle: light-dark(var(--n-600), var(--n-400));
     --border: light-dark(var(--n-475), var(--n-490));
+    --border-strong: light-dark(var(--n-600), var(--n-400));
   }
 }
 
